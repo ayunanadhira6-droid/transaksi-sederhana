@@ -1,0 +1,41 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: transaksi-php
+    volumes:
+      - ./src:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: transaksi_db
+      DB_USER: transaksi_user
+      DB_PASSWORD: transaksi_pass
+
+  nginx:
+    image: nginx:alpine
+    container_name: transaksi-nginx
+    ports:
+      - "8082:80"
+    volumes:
+      - ./src:/var/www/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+
+  db:
+    image: postgres:17
+    container_name: transaksi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: transaksi_db
+      POSTGRES_USER: transaksi_user
+      POSTGRES_PASSWORD: transaksi_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
